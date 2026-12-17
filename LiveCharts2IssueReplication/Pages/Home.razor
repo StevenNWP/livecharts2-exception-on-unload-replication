@@ -1,0 +1,44 @@
+﻿@page "/"
+@using LiveChartsCore.Defaults
+@using LiveChartsCore.Kernel
+@using LiveChartsCore.SkiaSharpView
+@using LiveChartsCore.SkiaSharpView.Blazor
+@using LiveChartsCore.SkiaSharpView.Drawing.Geometries
+@using LiveChartsCore.SkiaSharpView.Painting
+@using SkiaSharp
+@inject NavigationManager Navigation
+
+
+<PageTitle>Home</PageTitle>
+
+<button @onclick="GoToOtherPage">Go To Other Page</button>
+<CartesianChart Series="[Series]" XAxes="[XAxis]" />
+
+@code {
+    private readonly ScatterSeries<DateTimePoint> Series = new()
+    {
+        ZIndex = 0,
+        Fill = new SolidColorPaint(SKColors.Gray),
+        XToolTipLabelFormatter = XFormatter,
+        YToolTipLabelFormatter = YFormatter,
+        Values = [
+            new DateTimePoint(DateTime.Today.AddDays(-6), 100),
+            new DateTimePoint(DateTime.Today.AddDays(-5), 80),
+            new DateTimePoint(DateTime.Today.AddDays(-4), 120),
+            new DateTimePoint(DateTime.Today.AddDays(-3), 150),
+            new DateTimePoint(DateTime.Today.AddDays(-2), 130),
+            new DateTimePoint(DateTime.Today.AddDays(-1), 110),
+            new DateTimePoint(DateTime.Today, 120),
+        ]
+    };
+
+    private static readonly Func<ChartPoint<DateTimePoint, CircleGeometry, LabelGeometry>, string>? XFormatter = (point) => point.Model?.DateTime.ToString("dd/MM/yyyy") ?? "";
+    private static readonly Func<ChartPoint<DateTimePoint, CircleGeometry, LabelGeometry>, string>? YFormatter = (point) => point.Model?.Value.ToString() ?? "";
+
+    private Axis XAxis => new DateTimeAxis(TimeSpan.FromDays(1), date => date.ToString("dd/MM/yyyy"));
+
+    private void GoToOtherPage()
+    {
+        Navigation.NavigateTo("/other");
+    }
+}
